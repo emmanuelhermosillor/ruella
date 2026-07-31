@@ -21,6 +21,16 @@ export function Nav({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void 
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Solo en la portada: subir al Hero sin recargar. Desde otra ruta, el href
+  // hace su trabajo normal. Respeta prefers-reduced-motion (salto instantáneo).
+  function onLogoClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (window.location.pathname !== "/") return;
+    e.preventDefault();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
@@ -30,7 +40,14 @@ export function Nav({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void 
       }`}
     >
       <div className="mx-auto flex max-w-[1240px] items-center justify-between px-6 py-5 md:px-12">
-        <a href="/" className="text-[19px] text-grafito">
+        {/* El logo lleva al Hero: scroll suave, sin recarga y sin dejar # en la URL.
+            href="/" se conserva como destino real desde otras rutas y sin JS. */}
+        <a
+          href="/"
+          onClick={onLogoClick}
+          aria-label={lang === "en" ? "Ruella — home" : "Ruella — inicio"}
+          className="text-[19px] text-grafito"
+        >
           <Wordmark />
         </a>
 

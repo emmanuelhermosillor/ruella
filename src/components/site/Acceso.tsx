@@ -107,12 +107,19 @@ export function Acceso({ lang, defaultRole }: { lang: Lang; defaultRole?: Role }
     }
   }, []);
 
-  // Foco en el campo primario al cambiar de paso.
+  // Foco en el campo primario SOLO al avanzar de paso — nunca al montar:
+  // enfocar en la carga arrastraba el scroll hasta el gate y la entrada
+  // se saltaba el Hero. `preventScroll` mantiene la vista donde está.
   const stageRef = useRef<HTMLDivElement>(null);
+  const mounted = useRef(false);
   useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
     if (done) return;
     const el = stageRef.current?.querySelector<HTMLElement>("[data-autofocus]");
-    el?.focus();
+    el?.focus({ preventScroll: true });
   }, [step, done]);
 
   const markStart = useCallback(() => {
